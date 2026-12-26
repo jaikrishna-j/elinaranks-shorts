@@ -20,5 +20,15 @@
       "cat_rank1.mp4"
     ],
     "output_file": "C:\\shorts_mcp\\output\\funny_cats_top5_audio.mp4"
+  },
+  {
+    "video_id": "UwNT69lgoro",
+    "url": "https://www.youtube.com/shorts/UwNT69lgoro",
+    "title": "Ranking The Funniest Goat Moments",
+    "topic": "Funny Goats",
+    "timestamp": "2026-12-27T02:35:00+05:30",
+    "source_video_ids": [],
+    "clips": [],
+    "output_file": "github-actions-run-52008355382"
   }
 ]
