@@ -250,11 +250,10 @@ def download_and_cut_five(
     chosen = []
     rank = 5
 
-    for cand in candidates:
+    for cand in candidates[:20]:
         if len(chosen) == 5:
             break
         src_tpl = str(tmp_dir / f"{cand['id']}.%(ext)s")
-        src_mp4 = tmp_dir / f"{cand['id']}.mp4"
         proc = subprocess.run(
             [
                 *base, "--no-playlist",
@@ -265,34 +264,49 @@ def download_and_cut_five(
             ],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120,
         )
-        if proc.returncode != 0 or not src_mp4.is_file():
+        src_file = next(
+            (p for p in tmp_dir.glob(f"{cand['id']}.*") if p.suffix.lower() in (".mp4", ".mkv", ".webm", ".mov")),
+            None,
+        )
+        if proc.returncode != 0 or not src_file or not src_file.is_file():
+            err_tail = (proc.stderr or proc.stdout or "").strip().splitlines()[-2:]
+            msg = " | ".join(err_tail)
+            print(f"[skip {cand['id']}] yt-dlp rc={proc.returncode}: {msg}", flush=True)
+            if "not a bot" in msg.lower():
+                raise RuntimeError(
+                    "YouTube blocked unauthenticated yt-dlp download from this IP (anti-bot check). "
+                    "Add or refresh the YOUTUBE_COOKIES_TXT GitHub Secret."
+                )
             continue
 
-        info = probe_stream_info(src_mp4)
+        info = probe_stream_info(src_file)
         if not info or info["duration"] < 7.0 or info["width"] < 360 or info["height"] < 360:
-            src_mp4.unlink(missing_ok=True)
+            print(f"[skip {cand['id']}] probe rejected: {info}", flush=True)
+            src_file.unlink(missing_ok=True)
             continue
 
-        ss, dur = find_peak_window(src_mp4, info["duration"], clip_len=5.2)
+        ss, dur = find_peak_window(src_file, info["duration"], clip_len=5.2)
         clip_name = f"{slug}_rank{rank}.mp4"
         clip_path = CLIPS_DIR / clip_name
 
         cut_proc = subprocess.run(
             [
                 "ffmpeg", "-y", "-v", "error",
-                "-ss", str(ss), "-t", str(dur), "-i", str(src_mp4),
+                "-ss", str(ss), "-t", str(dur), "-i", str(src_file),
                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
                 "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
                 "-movflags", "+faststart", str(clip_path),
             ],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90,
         )
-        src_mp4.unlink(missing_ok=True)
+        src_file.unlink(missing_ok=True)
         if cut_proc.returncode != 0:
+            print(f"[skip {cand['id']}] ffmpeg cut failed: {cut_proc.stderr.strip()}", flush=True)
             continue
 
         cut_dur, has_audio = shorts_mcp.probe(clip_path)
         if not has_audio or not (4.5 <= cut_dur <= 6.5):
+            print(f"[skip {cand['id']}] invalid cut dur={cut_dur} audio={has_audio}", flush=True)
             clip_path.unlink(missing_ok=True)
             continue
 
@@ -324,10 +338,12 @@ def main() -> None:
 
     cookies_file = BASE / "youtube_cookies.txt"
     cookies_arg = cookies_file if cookies_file.is_file() else None
+    print(f"Topic={topic['name']} used_ids={len(used_ids)} cookies_loaded={bool(cookies_arg)}", flush=True)
 
     run_id = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d_%H%M%S")
     with tempfile.TemporaryDirectory(dir=CLIPS_DIR, prefix=f"tmp_{topic['slug']}_") as tmp:
         candidates = search_candidates(topic, used_ids, cookies_arg)
+        print(f"Found {len(candidates)} candidate(s) for {topic['name']}", flush=True)
         if len(candidates) < 5:
             raise RuntimeError(f"Not enough unused candidates found for {topic['name']} ({len(candidates)}).")
 
