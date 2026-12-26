@@ -1,0 +1,24 @@
+[
+  {
+    "video_id": "5FMuD5_MA6o",
+    "url": "https://www.youtube.com/shorts/5FMuD5_MA6o",
+    "title": "Ranking The Funniest Cat Moments",
+    "topic": "Funny Cats",
+    "timestamp": "2026-12-27T01:13:04+05:30",
+    "source_video_ids": [
+      "gHHCux6ZAk0",
+      "oSwe9rNLokw",
+      "nnnzGYTMmas",
+      "RBrZsgy4-SQ",
+      "5d7aruKYkKs"
+    ],
+    "clips": [
+      "cat_rank5.mp4",
+      "cat_rank4.mp4",
+      "cat_rank3.mp4",
+      "cat_rank2.mp4",
+      "cat_rank1.mp4"
+    ],
+    "output_file": "C:\\shorts_mcp\\output\\funny_cats_top5_audio.mp4"
+  }
+]

@@ -1,0 +1,16 @@
+# Credentials & cookies (never commit — store in GitHub Actions Secrets instead)
+client_secret.json
+youtube_token.json
+youtube_cookies.txt
+*.json.bak
+
+# Generated & temporary media
+clips/
+output/
+music.mp3
+
+# Python cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
