@@ -197,8 +197,9 @@ TRENDING_SEARCH_FEEDS = (
 
 TRENDING_NOISE_TERMS = (
     "gta", "roblox", "minecraft", "gilla", "vr", "bigg boss", "autistic",
-    "michael jackson", "super heroes", "podcast", "streamer", "trailer",
-    "movie", "song", "asmr", "cartoon", "animation", "gaming", "#core",
+    "michael", "micheal", "jackson", "super heroes", "podcast", "streamer",
+    "trailer", "movie", "song", "asmr", "cartoon", "animation", "gaming",
+    "#core", "anime", "fortnite", "valorant", "celebrity", "kpop", "bts",
 )
 
 BLOCKED_CLIP_TERMS = (
@@ -225,7 +226,11 @@ def ytdlp_base_cmd(cookies_file: Path | None) -> list[str]:
 
 def _build_dynamic_topic(phrase: str) -> dict:
     clean = re.sub(r"[^A-Za-z0-9 ]+", " ", phrase).strip()
-    words = [w.capitalize() for w in clean.split()[:2]]
+    words = [
+        w.capitalize()
+        for w in clean.split()
+        if w.lower() not in ("funny", "funniest", "best", "craziest", "viral", "the", "ever", "all")
+    ][:2]
     short_title = " ".join(words) or "Viral"
     header = f"{short_title} Moments" if "moment" not in short_title.lower() else short_title
     slug = re.sub(r"[^a-z0-9]+", "_", short_title.lower()).strip("_") or "viral"
@@ -237,8 +242,8 @@ def _build_dynamic_topic(phrase: str) -> dict:
         "category_id": "23",
         "match_terms": kw,
         "keywords": kw,
-        "dm_queries": (f"funny {clean.lower()}", f"{clean.lower()} fail", f"{clean.lower()} moments"),
-        "queries": (f"ytsearch15:funny {clean.lower()} short",),
+        "dm_queries": (f"funny {short_title.lower()}", f"{short_title.lower()} fail", f"{short_title.lower()} moments"),
+        "queries": (f"ytsearch15:funny {short_title.lower()} short",),
         "labels": [
             "Wait For It", "Instant Regret", "Pure Chaos", "Plot Twist", "Zero Chill",
             "Total Panic", "Unexpected Turn", "Peak Comedy", "Caught Off Guard", "Golden Moment",
@@ -265,13 +270,17 @@ def _match_topic_from_title(title: str) -> dict | None:
     return None
 
 
-def discover_trending_topic(history: list[dict], cookies_file: Path | None, requested: str | None = None) -> tuple[dict, dict | None]:
-    """Scan recent (<=1-3 weeks) top-viewed YouTube Shorts to pick the hottest unused topic."""
+def discover_trending_topics(
+    history: list[dict],
+    cookies_file: Path | None,
+    requested: str | None = None,
+) -> list[tuple[dict, dict | None]]:
+    """Return trending topics from recent (<=1-3 weeks) top-viewed YouTube Shorts, ordered by score."""
     if requested:
         for t in TOPICS:
             if t["name"].lower() == requested.strip().lower() or t["slug"].lower() == requested.strip().lower():
-                return t, None
-        return _build_dynamic_topic(requested), None
+                return [(t, None)]
+        return [(_build_dynamic_topic(requested), None)]
 
     recent_names = {(e.get("topic") or "").strip().lower() for e in history[-4:]}
     recent_headers = {(e.get("header") or "").strip().lower() for e in history[-4:]}
@@ -313,16 +322,20 @@ def discover_trending_topic(history: list[dict], cookies_file: Path | None, requ
                 },
             })
 
-    if candidates:
-        candidates.sort(key=lambda c: c["score"], reverse=True)
-        winner = candidates[0]
-        return winner["topic"], winner["ref"]
+    ordered: list[tuple[dict, dict | None]] = []
+    seen_topics: set[str] = set()
+    candidates.sort(key=lambda c: c["score"], reverse=True)
+    for c in candidates:
+        key = c["topic"]["header"].lower()
+        if key not in seen_topics:
+            seen_topics.add(key)
+            ordered.append((c["topic"], c["ref"]))
 
-    # Fallback: pick first curated topic not recently used.
     for topic in TOPICS:
-        if topic["name"].lower() not in recent_names:
-            return topic, None
-    return TOPICS[0], None
+        if topic["name"].lower() not in recent_names and topic["header"].lower() not in seen_topics:
+            seen_topics.add(topic["header"].lower())
+            ordered.append((topic, None))
+    return ordered or [(TOPICS[0], None)]
 
 
 def search_dailymotion_candidates(topic: dict, used_ids: set[str]) -> list[dict]:
@@ -578,17 +591,26 @@ def main() -> None:
     cookies_file = BASE / "youtube_cookies.txt"
     cookies_arg = cookies_file if cookies_file.is_file() else None
 
-    topic, trending_ref = discover_trending_topic(history, cookies_arg, args.topic)
-    print(f"Topic={topic['name']} header={topic['header']!r} used_ids={len(used_ids)} ref={trending_ref}", flush=True)
-
+    topic_queue = discover_trending_topics(history, cookies_arg, args.topic)
     run_id = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d_%H%M%S")
-    with tempfile.TemporaryDirectory(dir=CLIPS_DIR, prefix=f"tmp_{topic['slug']}_") as tmp:
-        candidates = search_candidates(topic, used_ids, cookies_arg)
-        print(f"Found {len(candidates)} candidate(s) for {topic['name']}", flush=True)
-        if len(candidates) < 5:
-            raise RuntimeError(f"Not enough unused candidates found for {topic['name']} ({len(candidates)}).")
 
-        chosen = download_and_cut_five(candidates, topic["slug"], Path(tmp), cookies_arg)
+    topic = trending_ref = chosen = None
+    for cand_topic, cand_ref in topic_queue[:4]:
+        print(f"Topic={cand_topic['name']} header={cand_topic['header']!r} used_ids={len(used_ids)} ref={cand_ref}", flush=True)
+        with tempfile.TemporaryDirectory(dir=CLIPS_DIR, prefix=f"tmp_{cand_topic['slug']}_") as tmp:
+            candidates = search_candidates(cand_topic, used_ids, cookies_arg)
+            print(f"Found {len(candidates)} candidate(s) for {cand_topic['name']}", flush=True)
+            if len(candidates) < 5:
+                continue
+            try:
+                chosen = download_and_cut_five(candidates, cand_topic["slug"], Path(tmp), cookies_arg)
+                topic, trending_ref = cand_topic, cand_ref
+                break
+            except RuntimeError as exc:
+                print(f"[topic fallback] {cand_topic['name']} failed ({exc}); trying next trending topic.", flush=True)
+
+    if not chosen or not topic:
+        raise RuntimeError("Could not gather 5 valid clips from any trending topic.")
 
     labels = random.sample(topic["labels"], 5)
     clip_names = [c["clip_name"] for c in chosen]
