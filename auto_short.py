@@ -1,6 +1,8 @@
 """Headless Top 5 YouTube Shorts builder and uploader for @elinaranks.
 
-Designed for unattended execution (e.g., GitHub Actions cron 3x/day) as well as local runs.
+Discovers top-viewed funny ranking Shorts from the last 1-3 weeks on YouTube,
+adopts the highest-performing unused trending topic, sources clean HD clips,
+cuts peak payoff moments, renders a 60fps Top 5 Short, and uploads via YouTube API v3.
 """
 import argparse
 import array
@@ -9,7 +11,7 @@ import json
 import math
 import os
 import random
-import shutil
+import re
 import subprocess
 import sys
 import tempfile
@@ -29,20 +31,31 @@ CLIPS_DIR.mkdir(parents=True, exist_ok=True)
 
 TOPICS = [
     {
-        "name": "Funny Dogs",
-        "slug": "dog",
-        "header": "Dog Moments",
+        "name": "Animal Bath Moments",
+        "slug": "animal_bath",
+        "header": "Animal Bath Moments",
         "category_id": "15",
-        "keywords": ("dog", "dogs", "puppy", "puppies", "pup", "husky", "pug", "corgi", "bulldog", "retriever"),
-        "dm_queries": ("funny dog fail", "funny dogs", "silly puppy"),
-        "queries": (
-            "https://www.youtube.com/results?search_query=funny+dog+fail+moment&sp=EgQQARgB",
-            "https://www.youtube.com/results?search_query=funny+dogs+moments+shorts&sp=EgIYAQ%3D%3D",
-            "ytsearch15:funny dog fail short clip",
-        ),
+        "match_terms": ("bath", "shower", "tub", "wash", "grooming"),
+        "keywords": ("bath", "shower", "wash", "water", "tub", "dog", "cat", "pet", "animal"),
+        "dm_queries": ("funny pet bath", "dog bath fail", "cat bath funny", "funny animal bath"),
+        "queries": ("ytsearch15:funny pet bath fail short",),
         "labels": [
-            "Treat Betrayal", "Zoomies Crash", "Couch Wipeout", "Door Fail", "Zero Chill",
-            "Drama Queen", "Caught Red Pawed", "Gravity Check", "Pool Belly Flop", "Side Eye King",
+            "Bubble Escape", "Soap Betrayal", "Splash Zone", "Zero Trust", "Drama Queen",
+            "Instant Regret", "Towel Dash", "Sudden Regret", "Pure Panic", "Bath Time Chaos",
+        ],
+    },
+    {
+        "name": "Toddler Moments",
+        "slug": "toddler",
+        "header": "Toddler Moments",
+        "category_id": "23",
+        "match_terms": ("toddler", "arguing", "kid talking", "kids"),
+        "keywords": ("toddler", "kid", "child", "baby", "arguing", "funny"),
+        "dm_queries": ("funny toddler fail", "funny toddler arguing", "hilarious toddler"),
+        "queries": ("ytsearch15:funny toddler arguing reaction short",),
+        "labels": [
+            "Tiny Lawyer", "Zero Patience", "Boss Mode", "Sudden Attitude", "Pure Sass",
+            "Plot Twist", "Caught Lying", "Snack Negotiator", "Mini Drama", "Unbothered",
         ],
     },
     {
@@ -50,33 +63,27 @@ TOPICS = [
         "slug": "cat",
         "header": "Cat Moments",
         "category_id": "15",
+        "match_terms": ("cat", "cats", "kitten", "kittens"),
         "keywords": ("cat", "cats", "kitten", "kittens", "kitty", "tabby", "meow"),
-        "dm_queries": ("funny cat fail", "funny cats", "silly cat"),
-        "queries": (
-            "https://www.youtube.com/results?search_query=funny+cat+fail+moment&sp=EgQQARgB",
-            "https://www.youtube.com/results?search_query=silly+cat+moment&sp=EgQQARgB",
-            "ytsearch15:funny cat jump fail clip",
-        ),
+        "dm_queries": ("funny cat fail", "funny cats", "silly cat", "startled cat"),
+        "queries": ("ytsearch15:funny cat fail moment short",),
         "labels": [
             "Zero Braincells", "Box Trap Fail", "Jump Miscalculation", "Instant Regret", "Pure Chaos",
             "Gravity Denied", "Startled Launch", "Sneak Attack", "Drama Overload", "Cat Logic",
         ],
     },
     {
-        "name": "Funny Goats",
-        "slug": "goat",
-        "header": "Goat Moments",
+        "name": "Funny Dogs",
+        "slug": "dog",
+        "header": "Dog Moments",
         "category_id": "15",
-        "keywords": ("goat", "goats", "kid goat", "billy goat"),
-        "dm_queries": ("funny goat", "screaming goat", "funny goats"),
-        "queries": (
-            "https://www.youtube.com/results?search_query=funny+goat+screaming+fail&sp=EgQQARgB",
-            "https://www.youtube.com/results?search_query=funny+goats+jumping+moments&sp=EgIYAQ%3D%3D",
-            "ytsearch15:funny screaming goat clip",
-        ),
+        "match_terms": ("dog", "dogs", "puppy", "puppies"),
+        "keywords": ("dog", "dogs", "puppy", "puppies", "pup", "husky", "pug", "corgi", "bulldog", "retriever"),
+        "dm_queries": ("funny dog fail", "funny dogs", "silly puppy", "golden retriever fail"),
+        "queries": ("ytsearch15:funny dog fail short clip",),
         "labels": [
-            "Parkour Goat", "Scream Solo", "Fence Launch", "Headbutt Surprise", "Roof Climber",
-            "Zero Fear", "Chaos Mode", "Jump Scare", "Bounce Back", "Farm Menace",
+            "Treat Betrayal", "Zoomies Crash", "Couch Wipeout", "Door Fail", "Zero Chill",
+            "Drama Queen", "Caught Red Pawed", "Gravity Check", "Pool Belly Flop", "Side Eye King",
         ],
     },
     {
@@ -84,13 +91,10 @@ TOPICS = [
         "slug": "baby",
         "header": "Baby Moments",
         "category_id": "23",
-        "keywords": ("baby", "babies", "toddler", "toddlers", "laughing baby"),
+        "match_terms": ("baby", "babies", "twin babies", "infant"),
+        "keywords": ("baby", "babies", "twin", "infant", "laughing", "giggle"),
         "dm_queries": ("funny baby laughing", "funny babies", "cute baby fail"),
-        "queries": (
-            "https://www.youtube.com/results?search_query=funny+baby+laughing+moment&sp=EgQQARgB",
-            "https://www.youtube.com/results?search_query=funny+babies+moments+try+not+to+laugh&sp=EgIYAQ%3D%3D",
-            "ytsearch15:funny baby reaction short clip",
-        ),
+        "queries": ("ytsearch15:funny baby reaction short clip",),
         "labels": [
             "Lemon Face", "Pure Giggles", "Sleepy Drop", "First Taste", "Plot Twist",
             "Tiny Boss", "Sudden Freeze", "Snack Heist", "Wobbly Walk", "Comedy Gold",
@@ -101,23 +105,107 @@ TOPICS = [
         "slug": "animal",
         "header": "Animal Moments",
         "category_id": "15",
-        "keywords": ("animal", "animals", "pet", "pets", "duck", "monkey", "raccoon", "bear", "bird", "cow", "horse", "panda", "squirrel"),
-        "dm_queries": ("funny animals fail", "funny animals", "funny pets"),
-        "queries": (
-            "https://www.youtube.com/results?search_query=funny+animals+fail+moment&sp=EgQQARgB",
-            "https://www.youtube.com/results?search_query=funny+wildlife+moments+shorts&sp=EgIYAQ%3D%3D",
-            "ytsearch15:funny animal reaction clip",
-        ),
+        "match_terms": ("animal", "animals", "wildlife", "pet", "pets"),
+        "keywords": ("animal", "animals", "pet", "pets", "duck", "monkey", "raccoon", "bear", "bird", "cow", "panda"),
+        "dm_queries": ("funny animals fail", "funny animals", "funny pets", "funny wildlife"),
+        "queries": ("ytsearch15:funny animal reaction clip",),
         "labels": [
             "Wild Chaos", "Nature Comedy", "Snack Thief", "Unexpected Guest", "Zero Manners",
             "Wait For It", "Instant Karma", "Total Panic", "Smooth Escape", "Peak Comedy",
         ],
     },
+    {
+        "name": "Funny Football Moments",
+        "slug": "football",
+        "header": "Football Moments",
+        "category_id": "17",
+        "match_terms": ("football", "soccer", "goal", "goalkeeper"),
+        "keywords": ("football", "soccer", "goal", "kick", "keeper", "fail"),
+        "dm_queries": ("funny football fail", "funny soccer moments", "hilarious football fail"),
+        "queries": ("ytsearch15:funny football fails short",),
+        "labels": [
+            "Open Net Miss", "Keeper Blunder", "Celebration Fail", "Own Goal Chaos", "Referee Dodge",
+            "Slide Tackle Fail", "Crossbar Curse", "Wrong Direction", "Pure Embarrassment", "Wait For It",
+        ],
+    },
+    {
+        "name": "Funny Gym Fails",
+        "slug": "gym",
+        "header": "Gym Fails",
+        "category_id": "23",
+        "match_terms": ("gym", "workout", "fitness", "treadmill"),
+        "keywords": ("gym", "workout", "treadmill", "fitness", "weight", "fail"),
+        "dm_queries": ("funny gym fail", "treadmill fail", "workout fail funny"),
+        "queries": ("ytsearch15:funny gym fail short",),
+        "labels": [
+            "Treadmill Launch", "Ego Lift Fail", "Balance Lost", "Spotter Needed", "Gravity Wins",
+            "Form Check Fail", "Bench Collapse", "Zero Grip", "Instant Regret", "Gym Chaos",
+        ],
+    },
+    {
+        "name": "Funny Goats",
+        "slug": "goat",
+        "header": "Goat Moments",
+        "category_id": "15",
+        "match_terms": ("goat", "goats"),
+        "keywords": ("goat", "goats", "kid goat", "billy goat"),
+        "dm_queries": ("funny goat", "screaming goat", "funny goats"),
+        "queries": ("ytsearch15:funny screaming goat clip",),
+        "labels": [
+            "Parkour Goat", "Scream Solo", "Fence Launch", "Headbutt Surprise", "Roof Climber",
+            "Zero Fear", "Chaos Mode", "Jump Scare", "Bounce Back", "Farm Menace",
+        ],
+    },
+    {
+        "name": "Funny Holiday Fails",
+        "slug": "holiday",
+        "header": "Holiday Fails",
+        "category_id": "23",
+        "match_terms": ("christmas", "holiday", "santa", "snow", "winter"),
+        "keywords": ("christmas", "holiday", "santa", "tree", "snow", "ice", "fail"),
+        "dm_queries": ("funny christmas fail", "christmas tree cat fail", "funny winter fail"),
+        "queries": ("ytsearch15:funny christmas fails short",),
+        "labels": [
+            "Tree Takedown", "Santa Panic", "Ice Slip Fail", "Gift Ambush", "Roof Slide",
+            "Ornament Heist", "Snow Wipeout", "Holiday Chaos", "Festive Regret", "Grinch Mode",
+        ],
+    },
+    {
+        "name": "Funny Prank Moments",
+        "slug": "prank",
+        "header": "Prank Moments",
+        "category_id": "23",
+        "match_terms": ("prank", "scare", "jumpscare", "trick"),
+        "keywords": ("prank", "scare", "trick", "funny", "reaction"),
+        "dm_queries": ("funny harmless prank", "funny scare prank", "funny family prank"),
+        "queries": ("ytsearch15:funny family prank short",),
+        "labels": [
+            "Instant Panic", "Zero Warning", "Trust Broken", "Jump Scare", "Pure Shock",
+            "Trap Sprung", "Revenge Plot", "Delayed Reaction", "Caught Off Guard", "Total Chaos",
+        ],
+    },
 ]
 
-BLOCKED_TITLE_TERMS = (
-    "ranking", "top 5", "top 10", "#core", "minecraft", "roblox",
+TRENDING_SEARCH_FEEDS = (
+    # Last 1 week, Shorts (<4 min), sorted by view count (higher recency weight)
+    ("1_week_shorts", 1.35, "https://www.youtube.com/results?search_query=ranking+funniest+moments&sp=CAMSBggDEAEYAQ%3D%3D"),
+    ("1_week_funny", 1.25, "https://www.youtube.com/results?search_query=funny+moments+shorts&sp=CAMSBggDEAEYAQ%3D%3D"),
+    # Last 1-3 weeks (This month), Shorts (<4 min), sorted by view count
+    ("3_weeks_shorts", 1.00, "https://www.youtube.com/results?search_query=ranking+funniest+moments&sp=CAMSBggEEAEYAQ%3D%3D"),
+    ("1_week_comp", 1.10, "https://www.youtube.com/results?search_query=ranking+funniest+moments+shorts&sp=CAMSBAgDEAE%3D"),
+)
+
+TRENDING_NOISE_TERMS = (
+    "gta", "roblox", "minecraft", "gilla", "vr", "bigg boss", "autistic",
+    "michael jackson", "super heroes", "podcast", "streamer", "trailer",
+    "movie", "song", "asmr", "cartoon", "animation", "gaming", "#core",
+)
+
+BLOCKED_CLIP_TERMS = (
+    "ranking", "top 5", "top 10", "#core", "minecraft", "roblox", "gta",
     "trailer", "movie", "song", "asmr", "cartoon", "animation", "gaming",
+    "twitch", "streaming", "meme", "status", "whatsapp", "green screen",
+    "sticker", "edit", "lyrics", "podcast",
 )
 
 
@@ -128,26 +216,113 @@ def load_history() -> list[dict]:
     return json.loads(HISTORY_PATH.read_text(encoding="utf-8-sig"))
 
 
-def choose_next_topic(history: list[dict], requested: str | None = None) -> dict:
-    if requested:
-        for t in TOPICS:
-            if t["name"].lower() == requested.strip().lower() or t["slug"].lower() == requested.strip().lower():
-                return t
-        raise ValueError(f"Unknown topic: {requested}")
-    if not history:
-        return TOPICS[0]
-    last_name = (history[-1].get("topic") or "").strip().lower()
-    for idx, t in enumerate(TOPICS):
-        if t["name"].lower() == last_name:
-            return TOPICS[(idx + 1) % len(TOPICS)]
-    return TOPICS[0]
-
-
 def ytdlp_base_cmd(cookies_file: Path | None) -> list[str]:
     cmd = [sys.executable, "-m", "yt_dlp", "--ignore-config", "--no-warnings"]
     if cookies_file and cookies_file.is_file():
         cmd += ["--cookies", str(cookies_file)]
     return cmd
+
+
+def _build_dynamic_topic(phrase: str) -> dict:
+    clean = re.sub(r"[^A-Za-z0-9 ]+", " ", phrase).strip()
+    words = [w.capitalize() for w in clean.split()[:2]]
+    short_title = " ".join(words) or "Viral"
+    header = f"{short_title} Moments" if "moment" not in short_title.lower() else short_title
+    slug = re.sub(r"[^a-z0-9]+", "_", short_title.lower()).strip("_") or "viral"
+    kw = tuple(w.lower() for w in words if len(w) >= 3) + ("funny", "fail")
+    return {
+        "name": f"Funny {header}",
+        "slug": slug,
+        "header": header,
+        "category_id": "23",
+        "match_terms": kw,
+        "keywords": kw,
+        "dm_queries": (f"funny {clean.lower()}", f"{clean.lower()} fail", f"{clean.lower()} moments"),
+        "queries": (f"ytsearch15:funny {clean.lower()} short",),
+        "labels": [
+            "Wait For It", "Instant Regret", "Pure Chaos", "Plot Twist", "Zero Chill",
+            "Total Panic", "Unexpected Turn", "Peak Comedy", "Caught Off Guard", "Golden Moment",
+        ],
+    }
+
+
+def _match_topic_from_title(title: str) -> dict | None:
+    tl = title.lower()
+    if any(noise in tl for noise in TRENDING_NOISE_TERMS):
+        return None
+    for topic in TOPICS:
+        if any(re.search(rf"\b{re.escape(term)}\b", tl) for term in topic["match_terms"]):
+            return topic
+    m = re.search(
+        r"(?:ranking(?:\s+the)?|best|funniest)\s+(?:funniest|best|craziest)?\s*([A-Za-z][A-Za-z ]{2,22}?)\s+moments?\b",
+        title,
+        flags=re.I,
+    )
+    if m:
+        phrase = m.group(1).strip()
+        if phrase.lower() not in ("the", "all", "ever", "world", "internet", "funny", "funniest"):
+            return _build_dynamic_topic(phrase)
+    return None
+
+
+def discover_trending_topic(history: list[dict], cookies_file: Path | None, requested: str | None = None) -> tuple[dict, dict | None]:
+    """Scan recent (<=1-3 weeks) top-viewed YouTube Shorts to pick the hottest unused topic."""
+    if requested:
+        for t in TOPICS:
+            if t["name"].lower() == requested.strip().lower() or t["slug"].lower() == requested.strip().lower():
+                return t, None
+        return _build_dynamic_topic(requested), None
+
+    recent_names = {(e.get("topic") or "").strip().lower() for e in history[-4:]}
+    recent_headers = {(e.get("header") or "").strip().lower() for e in history[-4:]}
+    base = ytdlp_base_cmd(cookies_file)
+    candidates = []
+
+    for window_label, recency_weight, feed_url in TRENDING_SEARCH_FEEDS:
+        try:
+            proc = subprocess.run(
+                [*base, "--flat-playlist", "--playlist-end", "12", "-J", feed_url],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=45,
+            )
+            if proc.returncode != 0 or not proc.stdout.strip():
+                continue
+            entries = json.loads(proc.stdout).get("entries") or []
+        except Exception:
+            continue
+
+        for e in entries:
+            if not e:
+                continue
+            title = (e.get("title") or "").strip()
+            views = e.get("view_count") or 0
+            if not title or views < 5000:
+                continue
+            topic = _match_topic_from_title(title)
+            if not topic:
+                continue
+            if topic["name"].lower() in recent_names or topic["header"].lower() in recent_headers:
+                continue
+            candidates.append({
+                "score": views * recency_weight,
+                "topic": topic,
+                "ref": {
+                    "title": title,
+                    "url": e.get("url") or f"https://www.youtube.com/watch?v={e.get('id')}",
+                    "view_count": views,
+                    "window": window_label,
+                },
+            })
+
+    if candidates:
+        candidates.sort(key=lambda c: c["score"], reverse=True)
+        winner = candidates[0]
+        return winner["topic"], winner["ref"]
+
+    # Fallback: pick first curated topic not recently used.
+    for topic in TOPICS:
+        if topic["name"].lower() not in recent_names:
+            return topic, None
+    return TOPICS[0], None
 
 
 def search_dailymotion_candidates(topic: dict, used_ids: set[str]) -> list[dict]:
@@ -160,7 +335,7 @@ def search_dailymotion_candidates(topic: dict, used_ids: set[str]) -> list[dict]
             api_url = (
                 "https://api.dailymotion.com/videos"
                 f"?search={urllib.parse.quote(q)}"
-                f"&shorter_than=2&longer_than=0.12&flags=no_live&limit=25&page={page}"
+                f"&shorter_than=2&longer_than=0.14&flags=no_live&limit=25&page={page}"
                 "&fields=id,title,duration,url,aspect_ratio"
             )
             try:
@@ -180,10 +355,10 @@ def search_dailymotion_candidates(topic: dict, used_ids: set[str]) -> list[dict]
                     continue
                 title = (e.get("title") or "").strip()
                 tl = title.lower()
-                if not title or any(b in tl for b in BLOCKED_TITLE_TERMS):
+                if not title or any(b in tl for b in BLOCKED_CLIP_TERMS):
                     continue
                 dur = e.get("duration") or 0
-                if dur < 7 or dur > 120:
+                if dur < 8 or dur > 120:
                     continue
                 aspect = e.get("aspect_ratio") or 1.0
                 seen.add(vid)
@@ -233,10 +408,10 @@ def search_candidates(topic: dict, used_ids: set[str], cookies_file: Path | None
                 continue
             title = (e.get("title") or "").strip()
             tl = title.lower()
-            if not title or any(b in tl for b in BLOCKED_TITLE_TERMS):
+            if not title or any(b in tl for b in BLOCKED_CLIP_TERMS):
                 continue
             dur = e.get("duration")
-            if dur is not None and (dur < 7 or dur > 210):
+            if dur is not None and (dur < 8 or dur > 210):
                 continue
             seen.add(vid)
             item = {
@@ -289,13 +464,12 @@ def find_peak_window(path: Path, duration: float, clip_len: float = 5.2) -> tupl
         )
         samples = array.array("h")
         samples.frombytes(raw)
-        bucket = 4000  # 0.5 seconds at 8kHz
+        bucket = 4000
         rms = []
         for i in range(0, len(samples) - bucket, bucket):
             chunk = samples[i:i + bucket]
             rms.append(math.sqrt(sum(x * x for x in chunk) / len(chunk)))
-        # Skip intro/outro edges to avoid fade-ins or end cards.
-        start_b = min(len(rms) - 1, 3)  # ~1.5s
+        start_b = min(len(rms) - 1, 3)
         end_b = max(start_b + 1, len(rms) - 2)
         best_b = max(range(start_b, end_b), key=lambda idx: rms[idx])
         peak_t = best_b * 0.5 + 0.25
@@ -315,9 +489,9 @@ def download_and_cut_five(
     base = ytdlp_base_cmd(cookies_file)
     chosen = []
     rank = 5
-
     yt_blocked = False
-    for cand in candidates[:35]:
+
+    for cand in candidates[:40]:
         if len(chosen) == 5:
             break
         if cand.get("source") == "youtube" and yt_blocked:
@@ -346,7 +520,7 @@ def download_and_cut_five(
             continue
 
         info = probe_stream_info(src_file)
-        if not info or info["duration"] < 7.0 or info["width"] < 360 or info["height"] < 360:
+        if not info or info["duration"] < 7.0 or min(info["width"], info["height"]) < 480:
             print(f"[skip {cand['id']}] probe rejected: {info}", flush=True)
             src_file.unlink(missing_ok=True)
             continue
@@ -391,8 +565,8 @@ def download_and_cut_five(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build and upload a Top 5 YouTube Short automatically.")
-    parser.add_argument("--topic", default=None, help="Force a topic instead of rotating.")
+    parser = argparse.ArgumentParser(description="Build and upload a trending Top 5 YouTube Short.")
+    parser.add_argument("--topic", default=None, help="Force a topic instead of discovering trending Shorts.")
     parser.add_argument("--privacy", default="public", choices=["public", "private", "unlisted"])
     parser.add_argument("--dry-run", action="store_true", help="Build the Short without uploading or updating history.")
     parser.add_argument("--keep-output", action="store_true", help="Keep rendered MP4 in output/ after uploading.")
@@ -400,11 +574,12 @@ def main() -> None:
 
     history = load_history()
     used_ids = {vid for entry in history for vid in entry.get("source_video_ids", [])}
-    topic = choose_next_topic(history, args.topic)
 
     cookies_file = BASE / "youtube_cookies.txt"
     cookies_arg = cookies_file if cookies_file.is_file() else None
-    print(f"Topic={topic['name']} used_ids={len(used_ids)} cookies_loaded={bool(cookies_arg)}", flush=True)
+
+    topic, trending_ref = discover_trending_topic(history, cookies_arg, args.topic)
+    print(f"Topic={topic['name']} header={topic['header']!r} used_ids={len(used_ids)} ref={trending_ref}", flush=True)
 
     run_id = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d_%H%M%S")
     with tempfile.TemporaryDirectory(dir=CLIPS_DIR, prefix=f"tmp_{topic['slug']}_") as tmp:
@@ -430,12 +605,14 @@ def main() -> None:
     )
 
     meta = shorts_mcp.generate_metadata(topic["header"], labels)
-    tags = [t.lstrip("#") for t in meta["hashtags"]] + [topic["name"].lower(), "ranking", "elinaranks"]
+    tags = [t.lstrip("#") for t in meta["hashtags"]] + [topic["name"].lower(), topic["header"].lower(), "ranking", "elinaranks"]
 
     if args.dry_run:
         print(json.dumps({
             "dry_run": True,
             "topic": topic["name"],
+            "header": topic["header"],
+            "trending_reference": trending_ref,
             "output_file": str(out_path),
             "meta": meta,
             "labels": labels,
@@ -458,6 +635,8 @@ def main() -> None:
         "url": res["url"],
         "title": meta["title"],
         "topic": topic["name"],
+        "header": topic["header"],
+        "trending_reference": trending_ref,
         "timestamp": datetime.datetime.now(ist).isoformat(timespec="seconds"),
         "source_video_ids": [c["source_id"] for c in chosen],
         "clips": clip_names,

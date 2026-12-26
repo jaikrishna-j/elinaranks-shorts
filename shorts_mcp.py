@@ -155,6 +155,15 @@ def drawtext_filter(file: str, size: int, color: str, x: str, y: int,
     return ":".join(parts)
 
 
+def _measure_text_width(text: str, font_path: str, size: int) -> float:
+    """Measure rendered pixel width accurately across Windows and Linux fonts."""
+    try:
+        from PIL import ImageFont
+        return float(ImageFont.truetype(font_path, size).getlength(text))
+    except Exception:
+        return len(text) * size * 0.56
+
+
 def split_header_lines(hook_title: str) -> list[str]:
     raw_lines = [ln.strip() for ln in hook_title.strip().splitlines() if ln.strip()]
     if len(raw_lines) >= 2:
@@ -296,40 +305,54 @@ def build_top5_short(
 
         header_filters = []
         # Line 1: split last word in vivid Red (#FF2E2E) if >= 2 words, else White.
+        # Auto-size and measure with the active font so words never overlap or clip on Linux/Windows.
         line1_words = header_lines[0].split()
+        h1_size = 68
         if len(line1_words) >= 2:
             left_w = " ".join(line1_words[:-1])
             right_w = line1_words[-1]
-            # Estimate relative split cleanly using character counts (exact enough for Impact/Arial).
+            while h1_size > 46:
+                w1 = _measure_text_width(left_w, font, h1_size)
+                w_sp = _measure_text_width(" ", font, h1_size)
+                w2 = _measure_text_width(right_w, font, h1_size)
+                if w1 + w_sp + w2 <= 860:
+                    break
+                h1_size -= 4
+            w1 = _measure_text_width(left_w, font, h1_size)
+            w_sp = _measure_text_width(" ", font, h1_size)
+            w2 = _measure_text_width(right_w, font, h1_size)
             (tmp / "h1a.txt").write_text(left_w, encoding="utf-8")
             (tmp / "h1b.txt").write_text(right_w, encoding="utf-8")
-            total_c = len(left_w) + 1 + len(right_w)
-            char_w = 34  # ~34px average for condensed bold Impact at fontsize 74
-            start_x = int(540 - (total_c * char_w) / 2)
-            split_x = int(start_x + (len(left_w) + 0.55) * char_w)
+            start_x = int((1080 - (w1 + w_sp + w2)) / 2)
+            split_x = int(start_x + w1 + w_sp)
             header_filters.append(
-                drawtext_filter("h1a.txt", 74, "#FFFFFF", str(start_x), 36, borderw=4)
+                drawtext_filter("h1a.txt", h1_size, "#FFFFFF", str(start_x), 40, borderw=4)
             )
             header_filters.append(
-                drawtext_filter("h1b.txt", 74, "#FF2E2E", str(split_x), 36, borderw=4)
+                drawtext_filter("h1b.txt", h1_size, "#FF2E2E", str(split_x), 40, borderw=4)
             )
         else:
+            while h1_size > 46 and _measure_text_width(header_lines[0], font, h1_size) > 860:
+                h1_size -= 4
             (tmp / "h1.txt").write_text(header_lines[0], encoding="utf-8")
             header_filters.append(
-                drawtext_filter("h1.txt", 74, "#FFFFFF", "(w-text_w)/2", 36, borderw=4)
+                drawtext_filter("h1.txt", h1_size, "#FFFFFF", "(w-text_w)/2", 40, borderw=4)
             )
 
         if len(header_lines) >= 2:
+            h2_size = 70
+            while h2_size > 44 and _measure_text_width(header_lines[1], font, h2_size) > 880:
+                h2_size -= 4
             (tmp / "h2.txt").write_text(header_lines[1], encoding="utf-8")
             header_filters.append(
-                drawtext_filter("h2.txt", 76, "#00E5FF", "(w-text_w)/2", 118, borderw=4)
+                drawtext_filter("h2.txt", h2_size, "#00E5FF", "(w-text_w)/2", 122, borderw=4)
             )
 
         if watermark.strip():
             (tmp / "wm.txt").write_text(watermark.strip(), encoding="utf-8")
             header_filters.append(
                 drawtext_filter(
-                    "wm.txt", 34, "white@0.58", "(w-text_w)/2", 1585,
+                    "wm.txt", 30, "white@0.52", "(w-text_w)/2", 1440,
                     borderw=3, fontfile="lfont.ttf",
                 )
             )
