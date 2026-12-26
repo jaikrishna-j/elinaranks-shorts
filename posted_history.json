@@ -30,5 +30,27 @@
     "source_video_ids": [],
     "clips": [],
     "output_file": "github-actions-run-52008355382"
+  },
+  {
+    "video_id": "2WhXNG8WySo",
+    "url": "https://www.youtube.com/shorts/2WhXNG8WySo",
+    "title": "Ranking The Funniest Baby Moments",
+    "topic": "Funny Babies",
+    "timestamp": "2026-12-27T02:41:24+05:30",
+    "source_video_ids": [
+      "xbvpony",
+      "x9ysi4s",
+      "x9lhysk",
+      "x9v73sy",
+      "xb9pk72"
+    ],
+    "clips": [
+      "baby_rank5.mp4",
+      "baby_rank4.mp4",
+      "baby_rank3.mp4",
+      "baby_rank2.mp4",
+      "baby_rank1.mp4"
+    ],
+    "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_baby_20261226_210953.mp4"
   }
 ]
