@@ -34,6 +34,7 @@ SCOPES = [
 def get_youtube_service(
     client_secrets: Path = DEFAULT_SECRETS,
     token_path: Path = DEFAULT_TOKEN,
+    allow_interactive: bool = False,
 ):
     """Return an authenticated YouTube Data API v3 client, refreshing or prompting OAuth."""
     creds = None
@@ -50,7 +51,7 @@ def get_youtube_service(
                     "Download Desktop App OAuth JSON from Google Cloud Console -> APIs & Services -> Credentials "
                     f"and save it as {client_secrets}"
                 )
-            if os.environ.get("CI") or not sys.stdin.isatty():
+            if os.environ.get("CI") or (not allow_interactive and not sys.stdin.isatty()):
                 raise RuntimeError(
                     "YouTube OAuth token is missing or expired and cannot be refreshed interactively in CI. "
                     "Re-run 'py C:\\shorts_mcp\\youtube_upload.py --auth-only' locally and update YOUTUBE_TOKEN_JSON."
@@ -166,7 +167,7 @@ def main() -> None:
 
     try:
         if args.auth_only:
-            yt = get_youtube_service(Path(args.client_secrets), Path(args.token))
+            yt = get_youtube_service(Path(args.client_secrets), Path(args.token), allow_interactive=True)
             ch = verify_channel(yt)
             print(json.dumps({"status": "authenticated", "channel": ch}, indent=2))
             return
