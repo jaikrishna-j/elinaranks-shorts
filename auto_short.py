@@ -13,6 +13,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 BASE = Path(os.environ.get("SHORTS_MCP_DIR") or Path(__file__).resolve().parent)
@@ -32,6 +34,7 @@ TOPICS = [
         "header": "Dog Moments",
         "category_id": "15",
         "keywords": ("dog", "dogs", "puppy", "puppies", "pup", "husky", "pug", "corgi", "bulldog", "retriever"),
+        "dm_queries": ("funny dog fail", "funny dogs", "silly puppy"),
         "queries": (
             "https://www.youtube.com/results?search_query=funny+dog+fail+moment&sp=EgQQARgB",
             "https://www.youtube.com/results?search_query=funny+dogs+moments+shorts&sp=EgIYAQ%3D%3D",
@@ -48,6 +51,7 @@ TOPICS = [
         "header": "Cat Moments",
         "category_id": "15",
         "keywords": ("cat", "cats", "kitten", "kittens", "kitty", "tabby", "meow"),
+        "dm_queries": ("funny cat fail", "funny cats", "silly cat"),
         "queries": (
             "https://www.youtube.com/results?search_query=funny+cat+fail+moment&sp=EgQQARgB",
             "https://www.youtube.com/results?search_query=silly+cat+moment&sp=EgQQARgB",
@@ -64,6 +68,7 @@ TOPICS = [
         "header": "Goat Moments",
         "category_id": "15",
         "keywords": ("goat", "goats", "kid goat", "billy goat"),
+        "dm_queries": ("funny goat", "screaming goat", "funny goats"),
         "queries": (
             "https://www.youtube.com/results?search_query=funny+goat+screaming+fail&sp=EgQQARgB",
             "https://www.youtube.com/results?search_query=funny+goats+jumping+moments&sp=EgIYAQ%3D%3D",
@@ -80,6 +85,7 @@ TOPICS = [
         "header": "Baby Moments",
         "category_id": "23",
         "keywords": ("baby", "babies", "toddler", "toddlers", "laughing baby"),
+        "dm_queries": ("funny baby laughing", "funny babies", "cute baby fail"),
         "queries": (
             "https://www.youtube.com/results?search_query=funny+baby+laughing+moment&sp=EgQQARgB",
             "https://www.youtube.com/results?search_query=funny+babies+moments+try+not+to+laugh&sp=EgIYAQ%3D%3D",
@@ -96,6 +102,7 @@ TOPICS = [
         "header": "Animal Moments",
         "category_id": "15",
         "keywords": ("animal", "animals", "pet", "pets", "duck", "monkey", "raccoon", "bear", "bird", "cow", "horse", "panda", "squirrel"),
+        "dm_queries": ("funny animals fail", "funny animals", "funny pets"),
         "queries": (
             "https://www.youtube.com/results?search_query=funny+animals+fail+moment&sp=EgQQARgB",
             "https://www.youtube.com/results?search_query=funny+wildlife+moments+shorts&sp=EgIYAQ%3D%3D",
@@ -143,15 +150,73 @@ def ytdlp_base_cmd(cookies_file: Path | None) -> list[str]:
     return cmd
 
 
-def search_candidates(topic: dict, used_ids: set[str], cookies_file: Path | None) -> list[dict]:
+def search_dailymotion_candidates(topic: dict, used_ids: set[str]) -> list[dict]:
+    """Query Dailymotion's public API for short, vertical-first funny clips."""
     seen = set(used_ids)
+    matched, fallback = [], []
+
+    for q in topic.get("dm_queries", ()):
+        for page in (1, 2):
+            api_url = (
+                "https://api.dailymotion.com/videos"
+                f"?search={urllib.parse.quote(q)}"
+                f"&shorter_than=2&longer_than=0.12&flags=no_live&limit=25&page={page}"
+                "&fields=id,title,duration,url,aspect_ratio"
+            )
+            try:
+                req = urllib.request.Request(
+                    api_url,
+                    headers={"User-Agent": "Mozilla/5.0 (compatible; ElinaRanksBot/1.0)"},
+                )
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    items = json.loads(resp.read().decode("utf-8")).get("list") or []
+            except Exception as exc:
+                print(f"[dm search err] q={q!r} page={page}: {exc}", flush=True)
+                continue
+
+            for e in items:
+                vid = e.get("id")
+                if not vid or vid in seen:
+                    continue
+                title = (e.get("title") or "").strip()
+                tl = title.lower()
+                if not title or any(b in tl for b in BLOCKED_TITLE_TERMS):
+                    continue
+                dur = e.get("duration") or 0
+                if dur < 7 or dur > 120:
+                    continue
+                aspect = e.get("aspect_ratio") or 1.0
+                seen.add(vid)
+                item = {
+                    "id": vid,
+                    "title": title,
+                    "duration": dur,
+                    "is_vertical": aspect < 0.9,
+                    "url": e.get("url") or f"https://www.dailymotion.com/video/{vid}",
+                    "source": "dailymotion",
+                }
+                if any(kw in tl for kw in topic["keywords"]):
+                    matched.append(item)
+                else:
+                    fallback.append(item)
+
+    matched.sort(key=lambda x: (not x["is_vertical"], x["duration"] > 60, x["duration"]))
+    fallback.sort(key=lambda x: (not x["is_vertical"], x["duration"] > 60, x["duration"]))
+    return matched + fallback
+
+
+def search_candidates(topic: dict, used_ids: set[str], cookies_file: Path | None) -> list[dict]:
+    dm_items = search_dailymotion_candidates(topic, used_ids)
+    if len(dm_items) >= 20:
+        return dm_items
+    seen = set(used_ids) | {x["id"] for x in dm_items}
     matched, fallback = [], []
     base = ytdlp_base_cmd(cookies_file)
 
     for query in topic["queries"]:
         try:
             proc = subprocess.run(
-                [*base, "--flat-playlist", "--playlist-end", "20", "-J", query],
+                [*base, "--flat-playlist", "--playlist-end", "15", "-J", query],
                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90,
             )
             if proc.returncode != 0 or not proc.stdout.strip():
@@ -178,17 +243,18 @@ def search_candidates(topic: dict, used_ids: set[str], cookies_file: Path | None
                 "id": vid,
                 "title": title,
                 "duration": dur or 30,
+                "is_vertical": False,
                 "url": e.get("url") or f"https://www.youtube.com/watch?v={vid}",
+                "source": "youtube",
             }
             if any(kw in tl for kw in topic["keywords"]):
                 matched.append(item)
             else:
                 fallback.append(item)
 
-    # Prefer shorter clips first so downloads and cuts stay fast.
     matched.sort(key=lambda x: (x["duration"] > 90, x["duration"]))
     fallback.sort(key=lambda x: (x["duration"] > 90, x["duration"]))
-    return matched + fallback
+    return dm_items + matched + fallback
 
 
 def probe_stream_info(path: Path) -> dict | None:
@@ -250,9 +316,12 @@ def download_and_cut_five(
     chosen = []
     rank = 5
 
-    for cand in candidates[:20]:
+    yt_blocked = False
+    for cand in candidates[:35]:
         if len(chosen) == 5:
             break
+        if cand.get("source") == "youtube" and yt_blocked:
+            continue
         src_tpl = str(tmp_dir / f"{cand['id']}.%(ext)s")
         proc = subprocess.run(
             [
@@ -273,10 +342,7 @@ def download_and_cut_five(
             msg = " | ".join(err_tail)
             print(f"[skip {cand['id']}] yt-dlp rc={proc.returncode}: {msg}", flush=True)
             if "not a bot" in msg.lower():
-                raise RuntimeError(
-                    "YouTube blocked unauthenticated yt-dlp download from this IP (anti-bot check). "
-                    "Add or refresh the YOUTUBE_COOKIES_TXT GitHub Secret."
-                )
+                yt_blocked = True
             continue
 
         info = probe_stream_info(src_file)
