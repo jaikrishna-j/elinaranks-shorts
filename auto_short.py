@@ -491,7 +491,7 @@ def download_and_cut_five(
     rank = 5
     yt_blocked = False
 
-    for cand in candidates[:40]:
+    for cand in candidates[:100]:
         if len(chosen) == 5:
             break
         if cand.get("source") == "youtube" and yt_blocked:
@@ -520,7 +520,7 @@ def download_and_cut_five(
             continue
 
         info = probe_stream_info(src_file)
-        if not info or info["duration"] < 7.0 or min(info["width"], info["height"]) < 480:
+        if not info or info["duration"] < 7.0 or min(info["width"], info["height"]) < 360 or max(info["width"], info["height"]) < 640:
             print(f"[skip {cand['id']}] probe rejected: {info}", flush=True)
             src_file.unlink(missing_ok=True)
             continue
