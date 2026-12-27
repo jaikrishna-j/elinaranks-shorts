@@ -110,5 +110,34 @@
       "animal_bath_rank1.mp4"
     ],
     "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_animal_bath_20261226_221900.mp4"
+  },
+  {
+    "video_id": "KABvo1EApzY",
+    "url": "https://www.youtube.com/shorts/KABvo1EApzY",
+    "title": "Ranking The Funniest Cat Moments",
+    "topic": "Funny Cats",
+    "header": "Cat Moments",
+    "trending_reference": {
+      "title": "Mimi and Poopy Head!  funny videos #cats #poopyhead #mimi #funny",
+      "url": "https://www.youtube.com/watch?v=bY0umcNq8II",
+      "view_count": 3113902,
+      "window": "1_week_funny"
+    },
+    "timestamp": "2026-12-27T10:27:59+05:30",
+    "source_video_ids": [
+      "xa3n25a",
+      "xar52oy",
+      "xbjfr5u",
+      "xaz1j6i",
+      "x9o3o4s"
+    ],
+    "clips": [
+      "cat_rank5.mp4",
+      "cat_rank4.mp4",
+      "cat_rank3.mp4",
+      "cat_rank2.mp4",
+      "cat_rank1.mp4"
+    ],
+    "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_cat_20261227_045631.mp4"
   }
 ]
