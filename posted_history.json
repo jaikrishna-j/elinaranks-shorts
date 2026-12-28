@@ -197,5 +197,34 @@
       "baby_rank1.mp4"
     ],
     "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_baby_20261227_225004.mp4"
+  },
+  {
+    "video_id": "AQru3IFpUb4",
+    "url": "https://www.youtube.com/shorts/AQru3IFpUb4",
+    "title": "Ranking The Funniest Holiday Fails",
+    "topic": "Funny Holiday Fails",
+    "header": "Holiday Fails",
+    "trending_reference": {
+      "title": "TRY NOT TO LAUGH AT CHRISTMAS FAILS \ud83c\udf85 Funniest Christmas Moments Caught on Camera",
+      "url": "https://www.youtube.com/watch?v=TFNHREBmTPo",
+      "view_count": 1254142,
+      "window": "1_week_comp"
+    },
+    "timestamp": "2026-12-28T10:57:47+05:30",
+    "source_video_ids": [
+      "x9s0uki",
+      "x9dkzli",
+      "x9b9bi0",
+      "x9b8pxk",
+      "xc53tde"
+    ],
+    "clips": [
+      "holiday_rank5.mp4",
+      "holiday_rank4.mp4",
+      "holiday_rank3.mp4",
+      "holiday_rank2.mp4",
+      "holiday_rank1.mp4"
+    ],
+    "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_holiday_20261228_052633.mp4"
   }
 ]
