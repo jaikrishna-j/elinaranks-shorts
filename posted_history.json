@@ -284,5 +284,34 @@
       "cat_rank1.mp4"
     ],
     "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_cat_20261229_021622.mp4"
+  },
+  {
+    "video_id": "CXxYwcvHfrU",
+    "url": "https://www.youtube.com/shorts/CXxYwcvHfrU",
+    "title": "Ranking The Funniest Toddler Moments",
+    "topic": "Toddler Moments",
+    "header": "Toddler Moments",
+    "trending_reference": {
+      "title": "Ranking The Funniest Moments Toddlers Arguing With Their Parents \ud83d\ude02 ( part 3 )",
+      "url": "https://www.youtube.com/watch?v=-j2_0urOg9E",
+      "view_count": 501316,
+      "window": "1_week_comp"
+    },
+    "timestamp": "2026-12-29T12:01:16+05:30",
+    "source_video_ids": [
+      "x9abvqm",
+      "xavq6n2",
+      "xb3009q",
+      "xc06s0e",
+      "xb9soy6"
+    ],
+    "clips": [
+      "toddler_rank5.mp4",
+      "toddler_rank4.mp4",
+      "toddler_rank3.mp4",
+      "toddler_rank2.mp4",
+      "toddler_rank1.mp4"
+    ],
+    "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_toddler_20261229_062959.mp4"
   }
 ]
