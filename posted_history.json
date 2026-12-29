@@ -313,5 +313,34 @@
       "toddler_rank1.mp4"
     ],
     "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_toddler_20261229_062959.mp4"
+  },
+  {
+    "video_id": "iiJinQqgFkU",
+    "url": "https://www.youtube.com/shorts/iiJinQqgFkU",
+    "title": "Ranking The Funniest Baby Moments",
+    "topic": "Funny Babies",
+    "header": "Baby Moments",
+    "trending_reference": {
+      "title": "Ranking Best Babies Falling In love \ud83d\ude0d (Try Not To Laugh Impossible edition)",
+      "url": "https://www.youtube.com/watch?v=Npc9MGFhBVQ",
+      "view_count": 509628,
+      "window": "1_week_comp"
+    },
+    "timestamp": "2026-12-30T02:36:56+05:30",
+    "source_video_ids": [
+      "x9hpgwc",
+      "x9wkwxa",
+      "x9dpc8u",
+      "xa1jwac",
+      "x9t2gza"
+    ],
+    "clips": [
+      "baby_rank5.mp4",
+      "baby_rank4.mp4",
+      "baby_rank3.mp4",
+      "baby_rank2.mp4",
+      "baby_rank1.mp4"
+    ],
+    "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_baby_20261229_210521.mp4"
   }
 ]
