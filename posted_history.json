@@ -255,5 +255,34 @@
       "animal_bath_rank1.mp4"
     ],
     "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_animal_bath_20261228_234105.mp4"
+  },
+  {
+    "video_id": "KE-G9R-3KH4",
+    "url": "https://www.youtube.com/shorts/KE-G9R-3KH4",
+    "title": "Ranking The Funniest Cat Moments",
+    "topic": "Funny Cats",
+    "header": "Cat Moments",
+    "trending_reference": {
+      "title": "Ranking The Funniest Cat Moments Of All Time! \ud83d\ude39",
+      "url": "https://www.youtube.com/watch?v=l_yGA6Wrd1Y",
+      "view_count": 667758,
+      "window": "1_week_comp"
+    },
+    "timestamp": "2026-12-29T07:47:54+05:30",
+    "source_video_ids": [
+      "xbl46fm",
+      "xae3wr2",
+      "xajigj2",
+      "x9k80l6",
+      "xc8uvbe"
+    ],
+    "clips": [
+      "cat_rank5.mp4",
+      "cat_rank4.mp4",
+      "cat_rank3.mp4",
+      "cat_rank2.mp4",
+      "cat_rank1.mp4"
+    ],
+    "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_cat_20261229_021622.mp4"
   }
 ]
