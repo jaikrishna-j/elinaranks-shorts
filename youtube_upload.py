@@ -29,17 +29,20 @@ SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.readonly",
 ]
+ANALYTICS_SCOPES = [*SCOPES, "https://www.googleapis.com/auth/yt-analytics.readonly"]
 
 
 def get_youtube_service(
     client_secrets: Path = DEFAULT_SECRETS,
     token_path: Path = DEFAULT_TOKEN,
     allow_interactive: bool = False,
+    include_analytics: bool = False,
 ):
     """Return an authenticated YouTube Data API v3 client, refreshing or prompting OAuth."""
     creds = None
+    active_scopes = ANALYTICS_SCOPES if include_analytics else SCOPES
     if token_path.is_file():
-        creds = Credentials.from_authorized_user_file(str(token_path), SCOPES)
+        creds = Credentials.from_authorized_user_file(str(token_path))
 
     if not creds or not creds.valid:
         if creds and creds.expired and creds.refresh_token:
@@ -56,7 +59,7 @@ def get_youtube_service(
                     "YouTube OAuth token is missing or expired and cannot be refreshed interactively in CI. "
                     "Re-run 'py C:\\shorts_mcp\\youtube_upload.py --auth-only' locally and update YOUTUBE_TOKEN_JSON."
                 )
-            flow = InstalledAppFlow.from_client_secrets_file(str(client_secrets), SCOPES)
+            flow = InstalledAppFlow.from_client_secrets_file(str(client_secrets), active_scopes)
             creds = flow.run_local_server(port=0, prompt="consent")
         token_path.write_text(creds.to_json(), encoding="utf-8")
 
@@ -147,6 +150,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Upload a YouTube Short via YouTube Data API v3.")
     parser.add_argument("video", nargs="?", help="Path to the .mp4 video file to upload.")
     parser.add_argument("--auth-only", action="store_true", help="Authenticate and verify channel without uploading.")
+    parser.add_argument("--auth-analytics", action="store_true", help="Include yt-analytics.readonly scope when authenticating.")
     parser.add_argument("--title", default="Ranking The Funniest Dog Moments")
     parser.add_argument(
         "--description",
@@ -167,7 +171,12 @@ def main() -> None:
 
     try:
         if args.auth_only:
-            yt = get_youtube_service(Path(args.client_secrets), Path(args.token), allow_interactive=True)
+            yt = get_youtube_service(
+                Path(args.client_secrets),
+                Path(args.token),
+                allow_interactive=True,
+                include_analytics=args.auth_analytics,
+            )
             ch = verify_channel(yt)
             print(json.dumps({"status": "authenticated", "channel": ch}, indent=2))
             return

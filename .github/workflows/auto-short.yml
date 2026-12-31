@@ -2,10 +2,10 @@ name: Auto Build & Upload YouTube Short
 
 on:
   schedule:
-    # 3 peak daily slots covering India + Tier-1 (UK/EU + US/CA/AU) YouTube Shorts traffic
-    - cron: "0 14 * * *" # 7:30 PM IST (India evening peak)
-    - cron: "0 19 * * *" # 12:30 AM IST / 7:00 PM GMT / 8:00 PM CET (UK & EU Tier-1 evening peak)
-    - cron: "0 0 * * *"  # 5:30 AM IST / 7:00 PM EST / 4:00 PM PST (US & CA Tier-1 evening peak)
+    # 3 peak daily slots strictly aligned to Tier-1 watch hours (DE/EU/UK + US/CA + US West/AU)
+    - cron: "0 18 * * *" # 7:00 PM CET (Germany/EU) / 6:00 PM GMT (UK) / 1:00 PM EST
+    - cron: "0 23 * * *" # 6:00 PM EST (US East & Canada) / 3:00 PM PST / 12:00 AM CET
+    - cron: "0 2 * * *"  # 9:00 PM EST / 6:00 PM PST (US West & Canada) / 12:00 PM AEST (AU)
   workflow_dispatch:
     inputs:
       privacy:
@@ -17,6 +17,24 @@ on:
           - public
           - unlisted
           - private
+      topic:
+        description: "Optional topic override (leave blank for live Tier-1 trend discovery)"
+        required: false
+        default: ""
+        type: string
+      clip_count:
+        description: "Number of ranked clips (5-8)"
+        required: false
+        default: "6"
+        type: string
+      license_mode:
+        description: "Clip licensing policy"
+        required: false
+        default: "transformative"
+        type: choice
+        options:
+          - transformative
+          - cc_only
 
 permissions:
   contents: write
@@ -77,7 +95,11 @@ jobs:
           SHORTS_FONT: /usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf
           SHORTS_LABEL_FONT: /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
         run: |
-          python auto_short.py --privacy "${{ inputs.privacy || 'public' }}"
+          ARGS="--privacy ${{ inputs.privacy || 'public' }} --clip-count ${{ inputs.clip_count || '6' }} --license-mode ${{ inputs.license_mode || 'transformative' }} --include-social"
+          if [ -n "${{ inputs.topic }}" ]; then
+            ARGS="$ARGS --topic \"${{ inputs.topic }}\""
+          fi
+          eval python auto_short.py $ARGS
 
       - name: Clean sensitive files
         if: always()

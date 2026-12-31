@@ -7,7 +7,9 @@ youtube_cookies.txt
 # Generated & temporary media
 clips/
 output/
+sfx/*.wav
 music.mp3
+performance_feedback.json
 
 # Python cache
 __pycache__/
