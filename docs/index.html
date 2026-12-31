@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ElinaRanks Shorts MCP — Autonomous Video &amp; MCP Editing Server</title>
+  <meta name="description" content="Open-source Model Context Protocol (MCP) server and automated YouTube Shorts and 16:9 video compilation pipeline powered by FFmpeg, Whisper, Edge TTS, and YouTube Data API v3." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <span>ElinaRanks Studio</span>
+        <span class="badge">MCP + Video Pipeline</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#tools">MCP Tools</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="https://github.com/jaikrishna-j/elinaranks-shorts" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="badge">Open Source · MIT Licensed</span>
+      <h1>Autonomous Video Editing &amp; Publishing via Model Context Protocol</h1>
+      <p>
+        <strong>ElinaRanks Shorts MCP</strong> (<code>shorts_editor</code>) connects AI assistants and scheduled CI workflows directly to an end-to-end FFmpeg production pipeline—handling clip discovery, quality gating, TTS voiceover, Whisper captions, procedural SFX, and YouTube OAuth publishing.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/jaikrishna-j/elinaranks-shorts" target="_blank" rel="noopener">View Source on GitHub</a>
+        <a class="btn btn-secondary" href="#quickstart">Run Locally</a>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>Core Pipeline Architecture</h2>
+      <p class="section-sub">Modular Python tools designed for both interactive MCP agents and unattended GitHub Actions schedules.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>MCP Tool Server</h3>
+          <p>Exposes video search, segment trimming, ranked Short assembly (<code>1080x1920</code>, 60 fps), metadata generation, and upload tools via FastMCP.</p>
+        </article>
+        <article class="card">
+          <h3>Trend &amp; Source Discovery</h3>
+          <p>Identifies trending topics and filters candidate segments with configurable licensing modes (<code>transformative</code> or <code>cc_only</code>) and quality checks.</p>
+        </article>
+        <article class="card">
+          <h3>Voiceover, Captions &amp; SFX</h3>
+          <p>Generates narration with Edge TTS, aligns word-level captions via Faster-Whisper, and synthesizes procedural sound effects in <code>sfx_engine.py</code>.</p>
+        </article>
+        <article class="card">
+          <h3>Shorts &amp; 16:9 Automation</h3>
+          <p>Runs scheduled daily Shorts and weekly <code>16:9</code> compilation builds with analytics feedback tracking through YouTube Data API v3.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="tools">
+      <h2>Exposed MCP Tools</h2>
+      <p class="section-sub">Available when connecting any MCP-compatible client to <code>shorts_mcp.py</code>.</p>
+      <ul class="pill-list">
+        <li>search_funny_clips</li>
+        <li>download_clip</li>
+        <li>build_top5_short</li>
+        <li>build_ranked_short</li>
+        <li>generate_metadata</li>
+        <li>upload_short_to_youtube</li>
+      </ul>
+    </section>
+
+    <section id="quickstart">
+      <h2>Quick Start</h2>
+      <p class="section-sub">Requires Python 3.12+, FFmpeg, and Deno for <code>yt-dlp</code> extraction.</p>
+      <pre class="code-block"><code>git clone https://github.com/jaikrishna-j/elinaranks-shorts.git
+cd elinaranks-shorts
+pip install -r requirements.txt
+
+# Start the MCP server
+python shorts_mcp.py
+
+# Or run the autonomous Shorts builder
+python auto_short.py --privacy unlisted --clip-count 6</code></pre>
+    </section>
+
+    <footer>
+      <div>Built by <strong>Jaikrishna J</strong> · <a href="https://github.com/jaikrishna-j/elinaranks-shorts" target="_blank" rel="noopener">github.com/jaikrishna-j/elinaranks-shorts</a></div>
+      <div>Licensed under MIT</div>
+    </footer>
+  </main>
+</body>
+</html>
