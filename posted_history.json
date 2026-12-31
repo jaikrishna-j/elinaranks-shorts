@@ -429,5 +429,34 @@
       "spider_rank1.mp4"
     ],
     "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_spider_20261230_203507.mp4"
+  },
+  {
+    "video_id": "ndHp4tZdgXE",
+    "url": "https://www.youtube.com/shorts/ndHp4tZdgXE",
+    "title": "Ranking The Funniest Dog Moments",
+    "topic": "Funny Dogs",
+    "header": "Dog Moments",
+    "trending_reference": {
+      "title": "\ud83d\udc36 Funniest Dog Moments That You Can't Watch Without Laughing",
+      "url": "https://www.youtube.com/watch?v=ZrGGaDYY4e8",
+      "view_count": 432846,
+      "window": "1_week_comp"
+    },
+    "timestamp": "2026-12-31T05:55:37+05:30",
+    "source_video_ids": [
+      "xb1ta36",
+      "xa45goe",
+      "xbq6fqa",
+      "x9pvjbo",
+      "xbv4kwu"
+    ],
+    "clips": [
+      "dog_rank5.mp4",
+      "dog_rank4.mp4",
+      "dog_rank3.mp4",
+      "dog_rank2.mp4",
+      "dog_rank1.mp4"
+    ],
+    "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_dog_20261231_002358.mp4"
   }
 ]
