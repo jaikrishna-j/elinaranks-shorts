@@ -662,5 +662,48 @@
       "goat_rank1.mp4"
     ],
     "output_file": "C:\\shorts_mcp\\output\\funny_goats_20261231.mp4"
+  },
+  {
+    "video_id": "RrW3lCqph0E",
+    "url": "https://www.youtube.com/shorts/RrW3lCqph0E",
+    "title": "Ranking The Funniest Football Moments",
+    "topic": "Funny Football Moments",
+    "header": "Football Moments",
+    "tier1_window": "US_CA_EAST_PRIME",
+    "license_mode": "transformative",
+    "clip_count": 6,
+    "trending_reference": {
+      "title": "Ranking Funny Football Moments Of all time Part-2",
+      "url": "https://www.youtube.com/watch?v=3d4YG8asoL4",
+      "view_count": 270999,
+      "window": "3_weeks_ranking",
+      "gt_boost": false
+    },
+    "timestamp": "2027-01-01T04:47:09+05:30",
+    "source_video_ids": [
+      "xbcahqe",
+      "x9jq5to",
+      "x9tygpy",
+      "x9zzs02",
+      "x9zzsc0",
+      "x9gr03u"
+    ],
+    "sources": [
+      "dailymotion",
+      "dailymotion",
+      "dailymotion",
+      "dailymotion",
+      "dailymotion",
+      "dailymotion"
+    ],
+    "clips": [
+      "football_rank6.mp4",
+      "football_rank2.mp4",
+      "football_rank1.mp4",
+      "football_rank5.mp4",
+      "football_rank3.mp4",
+      "football_rank4.mp4"
+    ],
+    "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_football_20261231_230838.mp4"
   }
 ]
