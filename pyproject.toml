@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "elinaranks-shorts-mcp"
+version = "0.1.0"
+description = "Open-source Model Context Protocol (MCP) server and autonomous FFmpeg pipeline for ranked YouTube Shorts and 16:9 compilations."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [
+  { name = "Jaikrishna J", email = "jaikrishnajaisankar2005@gmail.com" },
+]
+keywords = ["mcp", "model-context-protocol", "ffmpeg", "youtube-shorts", "whisper", "tts"]
+dependencies = [
+  "google-api-python-client>=2.150.0",
+  "google-auth>=2.35.0",
+  "google-auth-oauthlib>=1.2.1",
+  "mcp>=1.0.0",
+  "pillow>=10.0.0",
+  "yt-dlp[default,curl-cffi]>=2025.1.15",
+  "edge-tts>=7.0.0",
+  "faster-whisper>=1.1.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/jaikrishna-j/elinaranks-shorts"
+Repository = "https://github.com/jaikrishna-j/elinaranks-shorts"
+Issues = "https://github.com/jaikrishna-j/elinaranks-shorts/issues"
+
+[tool.setuptools]
+py-modules = [
+  "add_audio",
+  "analytics_feedback",
+  "auto_short",
+  "build_longform",
+  "quality_gate",
+  "sfx_engine",
+  "shorts_mcp",
+  "trends_and_sources",
+  "voice_and_captions",
+  "youtube_upload",
+]
