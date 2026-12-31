@@ -44,8 +44,11 @@ def get_youtube_service(
     if token_path.is_file():
         creds = Credentials.from_authorized_user_file(str(token_path))
 
-    if not creds or not creds.valid:
-        if creds and creds.expired and creds.refresh_token:
+    missing_scope = bool(
+        creds and include_analytics and not set(active_scopes).issubset(set(creds.scopes or ()))
+    )
+    if not creds or not creds.valid or missing_scope:
+        if creds and creds.expired and creds.refresh_token and not missing_scope:
             creds.refresh(Request())
         else:
             if not client_secrets.is_file():
