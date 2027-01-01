@@ -705,5 +705,48 @@
       "football_rank4.mp4"
     ],
     "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_football_20261231_230838.mp4"
+  },
+  {
+    "video_id": "tEV1fq1rviA",
+    "url": "https://www.youtube.com/shorts/tEV1fq1rviA",
+    "title": "Ranking The Funniest Animal Bath Moments",
+    "topic": "Funniest Animal Bath Moments",
+    "header": "Animal Bath Moments",
+    "tier1_window": "US_WEST_AU_PRIME",
+    "license_mode": "transformative",
+    "clip_count": 6,
+    "trending_reference": {
+      "title": "Ranking Funniest Animal Bath Moments \ud83d\ude02\ud83d\udc39 | Before & After",
+      "url": "https://www.youtube.com/watch?v=VyqLn-3jaws",
+      "view_count": 854194,
+      "window": "3_weeks_ranking",
+      "gt_boost": false
+    },
+    "timestamp": "2027-01-01T09:10:36+05:30",
+    "source_video_ids": [
+      "x9yj372",
+      "xaygk0u",
+      "x9dbi3w",
+      "xa9ka7a",
+      "xa9tkxg",
+      "xc2vsbq"
+    ],
+    "sources": [
+      "dailymotion",
+      "dailymotion",
+      "dailymotion",
+      "dailymotion",
+      "dailymotion",
+      "dailymotion"
+    ],
+    "clips": [
+      "animal_bath_rank4.mp4",
+      "animal_bath_rank1.mp4",
+      "animal_bath_rank6.mp4",
+      "animal_bath_rank5.mp4",
+      "animal_bath_rank2.mp4",
+      "animal_bath_rank3.mp4"
+    ],
+    "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_animal_bath_20270101_033801.mp4"
   }
 ]
