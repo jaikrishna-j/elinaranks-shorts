@@ -748,5 +748,48 @@
       "animal_bath_rank3.mp4"
     ],
     "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_animal_bath_20270101_033801.mp4"
+  },
+  {
+    "video_id": "1HrDs8JY4ss",
+    "url": "https://www.youtube.com/shorts/1HrDs8JY4ss",
+    "title": "Ranking The Funniest Baby Moments",
+    "topic": "Funniest Baby Moments",
+    "header": "Baby Moments",
+    "tier1_window": "TIER1_GLOBAL_PREP",
+    "license_mode": "transformative",
+    "clip_count": 6,
+    "trending_reference": {
+      "title": "NEW Top Ranking Funniest Baby Moments | Baby Saying Papa & Playing With Animals \ud83d\ude02",
+      "url": "https://www.youtube.com/watch?v=f-QL3xwxZmE",
+      "view_count": 8363,
+      "window": "1_week_ranking",
+      "gt_boost": false
+    },
+    "timestamp": "2027-01-01T15:02:40+05:30",
+    "source_video_ids": [
+      "x9k0uzg",
+      "x9fqnpu",
+      "x9hzrfi",
+      "xb4t2e2",
+      "xb7c8mu",
+      "xc86oza"
+    ],
+    "sources": [
+      "dailymotion",
+      "dailymotion",
+      "dailymotion",
+      "dailymotion",
+      "dailymotion",
+      "dailymotion"
+    ],
+    "clips": [
+      "baby_rank1.mp4",
+      "baby_rank3.mp4",
+      "baby_rank2.mp4",
+      "baby_rank5.mp4",
+      "baby_rank6.mp4",
+      "baby_rank4.mp4"
+    ],
+    "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_baby_20270101_092920.mp4"
   }
 ]
