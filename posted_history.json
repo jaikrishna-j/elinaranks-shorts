@@ -828,5 +828,48 @@
       "ishowspeed_funny_rank3.mp4"
     ],
     "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_ishowspeed_funny_20270101_231458.mp4"
+  },
+  {
+    "video_id": "2Vu3PGdHmvg",
+    "url": "https://www.youtube.com/shorts/2Vu3PGdHmvg",
+    "title": "Ranking The Funniest Dog Moments",
+    "topic": "Funny Dogs",
+    "header": "Dog Moments",
+    "tier1_window": "US_WEST_AU_PRIME",
+    "license_mode": "transformative",
+    "clip_count": 6,
+    "trending_reference": {
+      "title": "Ranking The funniest Dog In The world \ud83c\udf0e",
+      "url": "https://www.youtube.com/watch?v=eB5YOuCTfOk",
+      "view_count": 106468,
+      "window": "3_weeks_ranking",
+      "gt_boost": false
+    },
+    "timestamp": "2027-01-02T08:46:05+05:30",
+    "source_video_ids": [
+      "xbu2yzy",
+      "xad5vak",
+      "xap7w8m",
+      "x9li84s",
+      "xc8nnwq",
+      "x9cpoxa"
+    ],
+    "sources": [
+      "dailymotion",
+      "dailymotion",
+      "dailymotion",
+      "dailymotion",
+      "dailymotion",
+      "dailymotion"
+    ],
+    "clips": [
+      "dog_rank5.mp4",
+      "dog_rank1.mp4",
+      "dog_rank2.mp4",
+      "dog_rank6.mp4",
+      "dog_rank3.mp4",
+      "dog_rank4.mp4"
+    ],
+    "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_dog_20270102_031309.mp4"
   }
 ]
