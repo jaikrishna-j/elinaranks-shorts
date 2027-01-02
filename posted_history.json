@@ -871,5 +871,48 @@
       "dog_rank4.mp4"
     ],
     "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_dog_20270102_031309.mp4"
+  },
+  {
+    "video_id": "-LbhlasZNoQ",
+    "url": "https://www.youtube.com/shorts/-LbhlasZNoQ",
+    "title": "Ranking The Funniest Cat Moments",
+    "topic": "Funny Cats",
+    "header": "Cat Moments",
+    "tier1_window": "TIER1_GLOBAL_PREP",
+    "license_mode": "transformative",
+    "clip_count": 6,
+    "trending_reference": {
+      "title": "Funny Moments Of Cats \ud83d\ude39 | Try Not To Laugh #catsofyoutube #viral #subscribers #cute",
+      "url": "https://www.youtube.com/watch?v=xEB2_ZmdMPE",
+      "view_count": 479485,
+      "window": "1_week_ranking",
+      "gt_boost": false
+    },
+    "timestamp": "2027-01-02T14:27:13+05:30",
+    "source_video_ids": [
+      "x9ofj1y",
+      "x9mmcbc",
+      "xb5p1g2",
+      "x9tmcz2",
+      "xc1kq1y",
+      "xa1sj44"
+    ],
+    "sources": [
+      "dailymotion",
+      "dailymotion",
+      "dailymotion",
+      "dailymotion",
+      "dailymotion",
+      "dailymotion"
+    ],
+    "clips": [
+      "cat_rank1.mp4",
+      "cat_rank2.mp4",
+      "cat_rank5.mp4",
+      "cat_rank3.mp4",
+      "cat_rank4.mp4",
+      "cat_rank6.mp4"
+    ],
+    "output_file": "/home/runner/work/elinaranks-shorts/elinaranks-shorts/output/funny_cat_20270102_085358.mp4"
   }
 ]
